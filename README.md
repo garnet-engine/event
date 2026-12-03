@@ -1,33 +1,42 @@
 # garnet-event
 
-Garnet engine input event queue
+Low-level input event types and FIFO queue for Garnet engine hosts.
 
-## Installation
+> **Note:** For high-level gameplay actions, rebinding, multi-seat local co-op,
+> contexts, and deterministic replay tapes, use `garnet-input`. For ECS
+> gameplay messaging, use `World#emit` / `World#events` in `garnet-ecs`.
 
-1. Add the dependency to your `shard.yml`:
+## API
 
-   ```yaml
-   dependencies:
-     garnet-event:
-       github: garnet-engine/garnet-event
-   ```
-
-2. Run `shards install`
+- `Garnet::Event::Event` — abstract base class for raw input events.
+- `Garnet::Event::Handler` — abstract struct with `handle(event : Event)`.
+- `Garnet::Event::Queue < Deque(Event)` — FIFO queue with `#process(limit = -1) { |event| ... }`. Returning `false` from the block stops draining early.
+- Concrete events:
+  - Keyboard: `Key`, `KeyDown`, `KeyUp`, `KeyRepeat` (`Key::Code`, `Key::Modifier`).
+  - Mouse: `MouseButton`, `MousePressed`, `MouseReleased` (`MouseButton::Code`), `MousePosition`, `Moved`, `Scrolled`, `Cursor`, `CursorEntered`, `CursorExited`.
+  - Gamepad: `GamePad`, `GamePadButton`, `GamePadButtonDown`, `GamePadButtonUp`, `GamePadButtonRepeat`, `GamePadAxis`.
 
 ## Usage
 
 ```crystal
 require "garnet-event"
+
+queue = Garnet::Event::Queue.new
+queue << Garnet::Event::KeyDown.new(Garnet::Event::Key::Code::Space)
+queue << Garnet::Event::Moved.new(4.0, -2.0)
+
+queue.process do |event|
+  case event
+  when Garnet::Event::KeyDown
+    puts "Key pressed: #{event.key}"
+  when Garnet::Event::Moved
+    puts "Mouse delta: (#{event.dx}, #{event.dy})"
+  end
+end
 ```
 
-## Contributing
+## Development
 
-1. Fork it (<https://github.com/garnet-engine/garnet-event/fork>)
-2. Create your feature branch (`git checkout -b my-new-feature`)
-3. Commit your changes (`git commit -am 'Add some feature'`)
-4. Push to the branch (`git push origin my-new-feature`)
-5. Create a new Pull Request
-
-## Contributors
-
-- [Stephen Belanger](https://github.com/qard) - creator and maintainer
+```sh
+crystal spec
+```
