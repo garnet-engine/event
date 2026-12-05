@@ -1,10 +1,11 @@
 # garnet-event
 
-Low-level input event types and FIFO queue for Garnet engine hosts.
+> **Deprecated (legacy shard):** Superseded by `garnet-input` (high-level
+> gameplay actions, rebinding, contexts, multi-seat local co-op, and replay
+> tapes) and `World#emit` / `World#events` in `garnet-ecs` (typed ECS events).
+> Retained only for historical compatibility; new code should not depend on it.
 
-> **Note:** For high-level gameplay actions, rebinding, multi-seat local co-op,
-> contexts, and deterministic replay tapes, use `garnet-input`. For ECS
-> gameplay messaging, use `World#emit` / `World#events` in `garnet-ecs`.
+Low-level input event types and FIFO queue for Garnet engine hosts.
 
 ## API
 
